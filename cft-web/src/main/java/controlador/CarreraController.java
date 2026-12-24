@@ -33,20 +33,11 @@ public class CarreraController extends HttpServlet {
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		String accion = request.getParameter("accion");
+		if (accion == null) accion = "listar";
 		String vistaJSP = "";
 		switch (accion) {
 			case "eliminar":
-				try {
-					int carreraId = Integer.parseInt( request.getParameter("id") );
-					carreraDAO.borrarCarrera(carreraId);
-					response.sendRedirect("/cft-web/CarreraController?accion=listar");
-				} catch (SQLException sqle) {
-					sqle.printStackTrace();
-					response.sendError(500);
-				} catch (NamingException ne) {
-					ne.printStackTrace();
-					response.sendError(500);
-				}				
+				response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
 				break;
 			case "editar":
 				try {
@@ -92,11 +83,27 @@ public class CarreraController extends HttpServlet {
 	}
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		if ("eliminar".equals(request.getParameter("accion"))) {
+			try {
+				int carreraId = Integer.parseInt(request.getParameter("id"));
+				if (carreraId <= 0) {
+					response.sendError(400);
+					return;
+				}
+				carreraDAO.borrarCarrera(carreraId);
+				response.sendRedirect(request.getContextPath() + "/CarreraController?accion=listar");
+			} catch (NumberFormatException ex) {
+				response.sendError(400);
+			} catch (SQLException | NamingException ex) {
+				response.sendError(500);
+			}
+			return;
+		}
 		int id = 0;
 		try {
 			id = Integer.parseInt( request.getParameter("id") );
 		} catch (NumberFormatException e) {
-			System.err.println("id se setea a 0 de manera automática.");
+			System.err.println("id se setea a 0 de manera automÃ¡tica.");
 		}
 		
 		String nombre 	= request.getParameter("nombre");
@@ -106,7 +113,7 @@ public class CarreraController extends HttpServlet {
 			Carrera carreraNueva = new Carrera(nombre);
 			try {
 				carreraDAO.crearCarrera(carreraNueva);
-				response.sendRedirect("/cft-web/CarreraController?accion=listar");
+				response.sendRedirect(request.getContextPath() + "/CarreraController?accion=listar");
 			} catch (SQLException | NamingException e) {				
 				e.printStackTrace();
 				response.sendError(500);
@@ -116,7 +123,7 @@ public class CarreraController extends HttpServlet {
 			Carrera carreraAEditar = new Carrera(id, nombre);
 			try {
 				carreraDAO.editarCarrera(carreraAEditar);
-				response.sendRedirect("/cft-web/CarreraController?accion=listar");
+				response.sendRedirect(request.getContextPath() + "/CarreraController?accion=listar");
 			} catch (SQLException | NamingException e) {
 				e.printStackTrace();
 				response.sendError(500);

@@ -23,11 +23,14 @@ import javax.sql.DataSource;
 
 import dao.AlumnoDAO;
 import dao.AlumnoDAOImp;
+import dao.CarreraDAO;
+import dao.CarreraDAOImp;
 
 public class AlumnoController extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	
 	private AlumnoDAO alumnoDAO;
+	private CarreraDAO carreraDAO;
 
     public AlumnoController() {
         super();
@@ -36,31 +39,24 @@ public class AlumnoController extends HttpServlet {
 	@Override
 	public void init() throws ServletException {
 		super.init();
-		this.alumnoDAO = new AlumnoDAOImp();
+		this.carreraDAO = new CarreraDAOImp();
+		this.alumnoDAO = new AlumnoDAOImp(this.carreraDAO);
 	}
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		String accion = request.getParameter("accion");
+		if (accion == null) accion = "listar";
 		String vistaJSP = "";
 		switch (accion) {
 			case "eliminar":
-				try {
-					int alumnoId = Integer.parseInt( request.getParameter("id") );
-					alumnoDAO.borrarAlumno(alumnoId);
-					response.sendRedirect("/cft-web/AlumnoController?accion=listar");
-				} catch (SQLException sqle) {
-					sqle.printStackTrace();
-					response.sendError(500);
-				} catch (NamingException ne) {
-					ne.printStackTrace();
-					response.sendError(500);
-				}				
+				response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
 				break;
 			case "editar":
 				try {
 					int alumnoId = Integer.parseInt( request.getParameter("id") );
 					Alumno alumno = alumnoDAO.findAlumnoById(alumnoId);
 					request.setAttribute("alumno", alumno);
+					request.setAttribute("carreras", carreraDAO.findAllCarreras());
 					vistaJSP = "/WEB-INF/jsp/vista/alumno/alumno-form.jsp";
 					request
 						.getRequestDispatcher(vistaJSP)
@@ -75,6 +71,12 @@ public class AlumnoController extends HttpServlet {
 				}
 				break;
 			case "form":
+				try {
+					request.setAttribute("carreras", carreraDAO.findAllCarreras());
+				} catch (SQLException | NamingException e) {
+					response.sendError(500);
+					return;
+				}
 				vistaJSP = "/WEB-INF/jsp/vista/alumno/alumno-form.jsp";
 				request
 					.getRequestDispatcher(vistaJSP)
@@ -100,27 +102,65 @@ public class AlumnoController extends HttpServlet {
 	}
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		if ("eliminar".equals(request.getParameter("accion"))) {
+			try {
+				int alumnoId = Integer.parseInt(request.getParameter("id"));
+				if (alumnoId <= 0) {
+					response.sendError(400);
+					return;
+				}
+				alumnoDAO.borrarAlumno(alumnoId);
+				response.sendRedirect(request.getContextPath() + "/AlumnoController?accion=listar");
+			} catch (NumberFormatException ex) {
+				response.sendError(400);
+			} catch (SQLException | NamingException ex) {
+				response.sendError(500);
+			}
+			return;
+		}
 		int id = 0;
 		try {
 			id = Integer.parseInt( request.getParameter("id") );
 		} catch (NumberFormatException e) {
-			System.err.println("id se setea a 0 de manera autom�tica.");
+			System.err.println("id se setea a 0 de manera automática.");
 		}
 		
 		String nombre 	= request.getParameter("nombre");
-		String carrera 	= request.getParameter("carrera");		
-		
-		// al servlet le llega el par�metro como string 
+		Carrera carrera;
+		try {
+			carrera = carreraDAO.findCarreraById(Integer.parseInt(request.getParameter("carrera_id")));
+			if (carrera == null) {
+				response.sendError(400, "Carrera no válida");
+				return;
+			}
+		} catch (NumberFormatException e) {
+			response.sendError(400, "Carrera no válida");
+			return;
+		} catch (SQLException | NamingException e) {
+			response.sendError(500);
+			return;
+		}
+		// al servlet le llega el parámetro como string 
 		// el control input[date] de HTML5 devuelve el string en formato ISO8601 (yyyy-mm-dd) 
-		// as� que debemos parsear ese string para convertir en una fecha de Java 
-		LocalDate fechaNacimiento = LocalDate.parse( request.getParameter("nacimiento") ) ;
+		// así que debemos parsear ese string para convertir en una fecha de Java 
+		LocalDate fechaNacimiento;
+		try {
+			fechaNacimiento = LocalDate.parse(request.getParameter("nacimiento"));
+		} catch (java.time.format.DateTimeParseException | NullPointerException e) {
+			response.sendError(400, "Fecha de nacimiento no válida");
+			return;
+		}
+		if (nombre == null || nombre.isBlank() || fechaNacimiento.isAfter(LocalDate.now()) || carrera == null) {
+			response.sendError(400, "Nombre, carrera y fecha válidos son obligatorios");
+			return;
+		}
 		
 		if(id == 0) {
 			// crear el alumno 
 			Alumno alumnoNuevo = new Alumno(nombre, carrera, fechaNacimiento);
 			try {
 				alumnoDAO.crearAlumno(alumnoNuevo);
-				response.sendRedirect("/cft-web/AlumnoController?accion=listar");
+				response.sendRedirect(request.getContextPath() + "/AlumnoController?accion=listar");
 			} catch (SQLException | NamingException e) {				
 				e.printStackTrace();
 				response.sendError(500);
@@ -130,7 +170,7 @@ public class AlumnoController extends HttpServlet {
 			Alumno alumnoAEditar = new Alumno(id, nombre, carrera, fechaNacimiento);
 			try {
 				alumnoDAO.editarAlumno(alumnoAEditar);
-				response.sendRedirect("/cft-web/AlumnoController?accion=listar");
+				response.sendRedirect(request.getContextPath() + "/AlumnoController?accion=listar");
 			} catch (SQLException | NamingException e) {
 				e.printStackTrace();
 				response.sendError(500);

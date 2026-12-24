@@ -1,4 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html>
 	<head>
@@ -9,7 +10,7 @@
 	<body>
 		<div class="container">
 			<h1>Alumno</h1>
-			<form method="POST" action="/cft-web/AlumnoController">
+			<form method="POST" action="${pageContext.request.contextPath}/AlumnoController">
 				<input type="hidden" name="id" value="${alumno.id}" />
 				<div class="mb-3">
 		  			<label for="nombre" class="form-label">Nombre:</label>
@@ -17,7 +18,7 @@
 				</div>
 				<div class="mb-3">
 		  			<label for="carrera" class="form-label">Carrera:</label>		  			
-		  			<select>
+		  			<select name="carrera_id" id="carrera_id" required>
 		  			<c:forEach var="carrera" items="${carreras}">
 		  				<option value="${carrera.id}">${carrera.nombre}</option>
 		  			</c:forEach>

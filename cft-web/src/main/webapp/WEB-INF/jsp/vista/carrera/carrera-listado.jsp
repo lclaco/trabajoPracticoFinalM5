@@ -26,7 +26,11 @@
 					<td><c:out value="${carrera.nombre}" /></td>					
 					<td>
 						<a href="${pageContext.request.contextPath}/CarreraController?accion=editar&amp;id=${carrera.id}">Editar</a> <%-- contextPath en este caso es /cft-web --%>
-						<a href="${pageContext.request.contextPath}/CarreraController?accion=eliminar&amp;id=${carrera.id}">Eliminar</a> <%-- contextPath en este caso es /cft-web --%>
+						<form class="d-inline" method="post" action="${pageContext.request.contextPath}/CarreraController">
+							<input type="hidden" name="accion" value="eliminar" />
+							<input type="hidden" name="id" value="${carrera.id}" />
+							<button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+						</form> <%-- contextPath en este caso es /cft-web --%>
 					</td>
 				</tr>
 			</c:forEach>			

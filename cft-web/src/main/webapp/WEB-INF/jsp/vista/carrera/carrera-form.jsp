@@ -9,7 +9,7 @@
 	<body>
 		<div class="container">
 			<h1>Carrera</h1>
-			<form method="POST" action="/cft-web/CarreraController">
+			<form method="POST" action="${pageContext.request.contextPath}/CarreraController">
 				<input type="hidden" name="id" value="${carrera.id}" />
 				<div class="mb-3">
 		  			<label for="nombre" class="form-label">Nombre:</label>

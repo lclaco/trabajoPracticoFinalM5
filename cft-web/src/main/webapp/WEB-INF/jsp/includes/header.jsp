@@ -12,10 +12,10 @@
             Alumnos
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Crear</a></li>
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Ver</a></li>
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Actualizar</a></li>
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Eliminar</a></li>            
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Crear</a></li>
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Ver</a></li>
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Actualizar</a></li>
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Eliminar</a></li>            
           </ul>          
         </li>
         <li class="nav-item dropdown">
@@ -23,10 +23,10 @@
             Carreras
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Crear</a></li>
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Ver</a></li>
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Actualizar</a></li>
-            <li><a class="dropdown-item" href="/cft-web/AlumnoController?accion=form">Eliminar</a></li>            
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Crear</a></li>
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Ver</a></li>
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Actualizar</a></li>
+            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/AlumnoController?accion=form">Eliminar</a></li>            
           </ul>          
         </li>
       </ul>

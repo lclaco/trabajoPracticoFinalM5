@@ -32,3 +32,15 @@ e)	Además:
 -     	Usar motor de BD MySQL 
 -     	En anexo encontrarás sugerencias de páginas a crear
 
+## Desarrollo local (proyecto académico)
+ 
+- Java 11 o superior, Maven 3.8+ y contenedor compatible con Jakarta Servlet 5 (Tomcat 10.1 es compatible con Servlet 6).
+- Desde `cft-web` ejecutar `mvn test` y `mvn package`. El WAR resulta en `target/cft-web.war`.
+- La aplicación usa JSP, Servlet y JDBC con un recurso JNDI `jdbc/postgres`. Configura el DataSource y el driver PostgreSQL en el contenedor; no coloques contraseñas en el repositorio.
+- El esquema existente no fue suministrado; verifica los campos de las consultas DAO contra una base local de prueba antes de conectar datos reales.
+
+No se debe publicar este ejercicio sin incorporar autenticación, autorización, protección CSRF y pruebas de integración. Se conservó el objetivo académico original. Los archivos de compilación no son fuentes.
+
+Para probar el CRUD crea una base **nueva** de PostgreSQL y utiliza `cft-web/schema-local.sql`. Este archivo documenta los nombres de columnas que usa el código; no es una migración de bases existentes.
+
+La evidencia actual contiene un CRUD de alumnos y carreras; el módulo de calificaciones/EJB solicitado en la actividad no está presente en el árbol de fuentes.
